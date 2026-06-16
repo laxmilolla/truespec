@@ -1,0 +1,8 @@
+type	 case.case_id	enrollment_id	date_of_registration	registering_institution	initials	date_of_informed_consent	site_short_name	veterinary_medical_center	patient_subgroup
+enrollment	OSA04-A	OSA04-A							
+enrollment	OSA04-B	OSA04-B							
+enrollment	OSA04-C	OSA04-C									
+enrollment	OSA04-D	OSA04-D							
+enrollment	OSA04-E	OSA04-E							
+enrollment	OSA04-F	OSA04-F							
+enrollment	OSA04-G	OSA04-G							

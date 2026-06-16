@@ -1,0 +1,8 @@
+type	 case.case_id	demographic_id	breed	additional_breed_detail	patient_age_at_enrollment	date_of_birth	sex	weight	neutered_indicator
+demographic	OSA04-A	OSA04-A	Golden Retriever		10	02/25/2007	Male	50.1	Yes
+demographic	OSA04-B	OSA04-B	Rottweiler		7	08/28/2010	Male	45.7	Yes
+demographic	OSA04-C	OSA04-C	Doberman Pinscher		7	09/28/2010	Male	38.9	Yes
+demographic	OSA04-D	OSA04-D	Greyhound		12	01/12/2006	Male	33	Yes
+demographic	OSA04-E	OSA04-E	Great Pyrenees		10	01/19/2010	Female	40	Yes
+demographic	OSA04-F	OSA04-F	Golden Retriever		7	12/01/2010	Male	32.4	Yes
+demographic	OSA04-G	OSA04-G	Greyhound		10	04/01/2008	Female	27.2	Yes
