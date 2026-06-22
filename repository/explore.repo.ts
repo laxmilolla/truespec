@@ -7,7 +7,10 @@
  * lives here. Page objects import from this file; test specs never
  * reference selectors directly.
  *
- * Verified against: https://caninecommons.cancer.gov/#/explore  (2026-06-16)
+ * Verified against: https://caninecommons.cancer.gov/#/explore  (2026-06-22)
+ *
+ * Pattern: ONE selector per element type, LABELS identify the specific instance.
+ * e.g. accordionBtn(labels.diagnosis) — not one selector per accordion.
  *
  * Structure mirrors the page layout:
  *   StatsBar → FilterPanel → QueryTag → DataTable
@@ -33,22 +36,49 @@ export const ExploreRepo = {
 
   // -------------------------------------------------------------------------
   // Filter Panel (left sidebar)
-  // Accordions are <button> elements with exact text labels (verified live).
-  // Filter value buttons have accessible name: "facet filter checkbox {value} ({id}) {count}"
+  //
+  // PATTERN: one selector per element type, labels identify the instance.
+  //   accordionBtn(labels.diagnosis) → clicks the Diagnosis accordion
+  //   accordionBtn(labels.breed)     → clicks the Breed accordion
+  //
+  // labels — verified against live site 2026-06-22.
+  // To add a new filter: (1) verify label on live site, (2) add to labels, (3) add TSV mapping in filterConfig.ts
   // -------------------------------------------------------------------------
   filterPanel: {
-    /** Accordion header button — pass the exact UI label (e.g. 'Study', 'Breed') */
-    accordionBtn: (uiLabel: string) => `button:has-text("${uiLabel}")`,
-
-    /** All filter value buttons (inside any expanded accordion) */
-    allFilterValueBtns: '[aria-label*="facet filter checkbox"], button:has-text("facet filter checkbox")',
 
     /**
-     * A specific filter value button — matched by the value text.
-     * Accessible name format: "facet filter checkbox {value} ({accession}) {count}"
-     * Use .filter({ hasText: value }) in the page object for scoping.
+     * Verified accordion label constants — ONE source of truth.
+     * AI must verify each label on the live site before adding.
      */
-    filterValueBtnByText: (value: string) => `button:has-text("${value}")`,
+    labels: {
+      // Filter By Cases
+      program:             'Program',
+      study:               'Study',
+      studyType:           'Study Type',
+      biobank:             'Biobank',
+      studyParticipation:  'Study Participation',
+      breed:               'Breed',
+      diagnosis:           'Diagnosis',
+      primaryDiseaseSite:  'Primary Disease Site',
+      stageOfDisease:      'Stage of Disease',
+      responseToTreatment: 'Response to Treatment',
+      sex:                 'Sex',
+      neuteredStatus:      'Neutered Status',
+      // Filter By Samples
+      sampleSite:          'Sample Site',
+      sampleType:          'Sample Type',
+      samplePathology:     'Sample Pathology',
+      // Filter By Files
+      fileAssociation:     'File Association',
+      fileType:            'File Type',
+      fileFormat:          'File Format',
+    },
+
+    /** Accordion header button — parameterized by label constant */
+    accordionBtn: (label: string) => `button:has-text("${label}")`,
+
+    /** Filter value button — parameterized by value text from TSV */
+    filterValueBtn: (value: string) => `button:has-text("${value}")`,
 
     /** "CLEAR ALL" button — resets all active filters */
     clearAllBtn: 'button:has-text("CLEAR ALL")',
@@ -65,30 +95,42 @@ export const ExploreRepo = {
     clearBtn:     '.icdc_query_bar button:has-text("Clear Query")',
     /** Each active filter group (one per applied filter) */
     filterGroup:  '.filter-by-cases',
+    /** Spans inside each filter group — index 0 = field, 1+ = value */
+    groupSpans:   'span',
   },
 
   // -------------------------------------------------------------------------
   // Data Table (right panel, tabbed)
   // Tab names include live count: "Cases(7)", "Samples(16)", "Case Files(32)", "Study Files(0)"
-  // Use partial match (regex) when switching tabs.
+  // Use partial match when switching tabs — tabNames constants handle this.
   // -------------------------------------------------------------------------
   dataTable: {
+    /** Verified tab name constants — partial match against live "Cases(1029)" etc. */
+    tabNames: {
+      cases:      'Cases',
+      samples:    'Samples',
+      caseFiles:  'Case Files',
+      studyFiles: 'Study Files',
+    },
+
     /** The tab list container */
-    tabList:          '[role="tablist"]',
+    tabList:        '[role="tablist"]',
     /** All tabs */
-    allTabs:          '[role="tab"]',
-    /** A specific tab by partial name — e.g. tabByName('Cases') matches "Cases(7)" */
-    tabByName:        (name: string) => `[role="tab"]:has-text("${name}")`,
+    allTabs:        '[role="tab"]',
+    /** A specific tab by partial name — e.g. tabByName('Cases') matches "Cases(1029)" */
+    tabByName:      (name: string) => `[role="tab"]:has-text("${name}")`,
     /** The currently selected/active tab */
-    activeTab:        '[role="tab"][aria-selected="true"]',
+    activeTab:      '[role="tab"][aria-selected="true"]',
     /** The data table element */
-    table:            'table',
+    table:          'table',
     /** All body rows */
-    bodyRows:         'table tbody tr',
+    bodyRows:       'table tbody tr',
     /** All header cells */
-    headers:          'table thead th',
+    headers:        'table thead th',
+    /** Individual data cell */
+    dataCell:       'td',
     /** Pagination text element — contains "X-Y of Z" */
-    paginationText:   'p:text-matches("\\d+-\\d+ of \\d+")',
+    paginationText: 'p:text-matches("\\d+-\\d+ of \\d+")',
   },
 
 } as const;

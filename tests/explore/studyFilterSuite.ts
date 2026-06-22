@@ -11,7 +11,8 @@
  *   registerStudyFilterTests(test);
  */
 
-import { expect } from '@playwright/test';
+import { expect } from '../../fixtures/base.fixture';
+import { ExploreRepo } from '../../repository/explore.repo';
 import type { test as TestType } from '../../fixtures/base.fixture';
 
 type FixtureTest = typeof TestType;
@@ -45,13 +46,13 @@ export function registerStudyFilterTests(test: FixtureTest): void {
 
     test('Cases tab row count matches TSV', async ({ explorePage, tsvData }) => {
       await explorePage.filterByStudy(tsvData.study.designation);
-      await explorePage.switchTab('Cases');
+      await explorePage.switchTab(ExploreRepo.dataTable.tabNames.cases);
       expect(await explorePage.getTotalRowCount()).toBe(tsvData.cases.count);
     });
 
     test('Samples tab row count matches TSV', async ({ explorePage, tsvData }) => {
       await explorePage.filterByStudy(tsvData.study.designation);
-      await explorePage.switchTab('Samples');
+      await explorePage.switchTab(ExploreRepo.dataTable.tabNames.samples);
       expect(await explorePage.getTotalRowCount()).toBe(tsvData.samples.count);
     });
 

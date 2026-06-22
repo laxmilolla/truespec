@@ -110,9 +110,9 @@ export class ExplorePage extends BasePage {
   // Filter Panel
   // =========================================================================
 
-  /** Expand an accordion by its exact UI label if not already open. */
+  /** Expand an accordion by its verified UI label if not already open. */
   private async expandAccordion(uiLabel: string): Promise<void> {
-    const btn = this.page.getByRole('button', { name: uiLabel, exact: true });
+    const btn = this.page.locator(ExploreRepo.filterPanel.accordionBtn(uiLabel));
     await btn.scrollIntoViewIfNeeded();
 
     const isExpanded = await btn.evaluate((el) => {
@@ -142,8 +142,7 @@ export class ExplorePage extends BasePage {
 
     // Filter value buttons: accessible name "facet filter checkbox {value} ({id}) {count}"
     const filterBtn = this.page
-      .getByRole('button', { name: /facet filter checkbox/i })
-      .filter({ hasText: value })
+      .locator(ExploreRepo.filterPanel.filterValueBtn(value))
       .first();
 
     await filterBtn.scrollIntoViewIfNeeded();
@@ -178,6 +177,8 @@ export class ExplorePage extends BasePage {
     const bar = this.page.locator(ExploreRepo.queryTag.container);
     if (!await bar.isVisible().catch(() => false)) return [];
 
+    // NOTE: browser evaluate() cannot import repo constants — selectors below
+    // mirror ExploreRepo.queryTag.filterGroup and ExploreRepo.queryTag.groupSpans
     return this.page.evaluate(() => {
       return Array.from(document.querySelectorAll('.filter-by-cases')).map((group) => {
         const spans = Array.from(group.querySelectorAll('span'))
@@ -249,7 +250,7 @@ export class ExplorePage extends BasePage {
     const result: TableRow[] = [];
 
     for (let i = 0; i < count; i++) {
-      const cells = await rows.nth(i).locator('td').allTextContents();
+      const cells = await rows.nth(i).locator(ExploreRepo.dataTable.dataCell).allTextContents();
       const row: TableRow = {};
       trimmed.forEach((h, idx) => { row[h] = cells[idx]?.trim() ?? ''; });
       result.push(row);
